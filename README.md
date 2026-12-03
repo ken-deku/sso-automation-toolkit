@@ -62,6 +62,11 @@ Example response:
 }
 ```
 
+<img width="968" height="1092" alt="image" src="https://github.com/user-attachments/assets/16b092a7-b9e6-4493-bf7b-7020961722c1" />
+<img width="960" height="239" alt="image" src="https://github.com/user-attachments/assets/179df077-4f8f-49d6-9dad-a8b6fc440edb" />
+
+
+
 ## Deploying
 
 The API runs on Render and the page runs on Vercel.
