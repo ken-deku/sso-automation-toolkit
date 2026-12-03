@@ -5,7 +5,7 @@ import { parseMetadata, fetchMetadata } from "../lib/metadata.js";
 
 const sample = readFileSync(new URL("../public/sample-metadata.xml", import.meta.url), "utf8");
 
-// Wraps endpoint XML in the minimum metadata the parser needs.
+// Wraps endpoints in the minimum metadata the parser accepts.
 const idpMetadata = (inner) => `
   <EntityDescriptor entityID="https://idp.test">
     <IDPSSODescriptor>${inner}</IDPSSODescriptor>
@@ -28,7 +28,6 @@ test("reads entity ID, endpoints and NameID formats from the sample", () => {
 test("keeps only the key identity claims, in a fixed order", () => {
   const { attributes } = parseMetadata(sample);
 
-  // The sample also lists "groups", which is left out.
   assert.deepEqual(
     attributes.map((a) => a.label),
     ["Email", "Given name", "Surname", "Name ID"],

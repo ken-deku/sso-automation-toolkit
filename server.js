@@ -1,14 +1,12 @@
 import express from "express";
 import cors from "cors";
+import { rateLimit } from "express-rate-limit";
 import { fileURLToPath } from "node:url";
 import { parseMetadata, fetchMetadata } from "./lib/metadata.js";
 
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-// Sites allowed to call the API from a browser, e.g. your Vercel URL.
-// Set ALLOWED_ORIGINS on Render as a comma-separated list:
-//   https://sso-automation-toolkit.vercel.app
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "")
   .split(",")
   .map((origin) => origin.trim())
@@ -16,8 +14,26 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "")
 
 app.disable("x-powered-by");
 
-// Browser security headers. The Content-Security-Policy only lets the page run
-// our own app.js, so even if a script slipped into the page it wouldn't execute.
+// Render runs behind a proxy. Trust it so rate limits see each visitor's real IP.
+app.set("trust proxy", 1);
+
+const fetchLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many URL fetches. Wait a minute and try again." },
+});
+
+const parseLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many requests. Wait a minute and try again." },
+});
+
+// The CSP blocks every script except our own app.js.
 app.use((req, res, next) => {
   res.set({
     "Content-Security-Policy": [
@@ -40,8 +56,7 @@ app.use("/api", cors({ origin: ALLOWED_ORIGINS, methods: ["POST"] }));
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(fileURLToPath(new URL("./public", import.meta.url))));
 
-// Body: { url: "https://..." }  ->  { xml: "<EntityDescriptor ...>" }
-app.post("/api/fetch", async (req, res) => {
+app.post("/api/fetch", fetchLimiter, async (req, res) => {
   try {
     const { url } = req.body ?? {};
     if (typeof url !== "string" || url.length > 2048) {
@@ -53,8 +68,7 @@ app.post("/api/fetch", async (req, res) => {
   }
 });
 
-// Body: { xml: "<EntityDescriptor ...>" }  ->  parsed values
-app.post("/api/parse", (req, res) => {
+app.post("/api/parse", parseLimiter, (req, res) => {
   try {
     res.json(parseMetadata(req.body?.xml));
   } catch (err) {
@@ -62,17 +76,20 @@ app.post("/api/parse", (req, res) => {
   }
 });
 
-// Unknown /api routes get a JSON error instead of Express's HTML 404 page.
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "That API route doesn't exist." });
 });
 
-// Catches bad JSON and bodies over the 2 MB limit.
 app.use((err, req, res, next) => {
   const message = err.type === "entity.too.large" ? "The XML is larger than 2 MB." : "Bad request.";
   res.status(err.status || 500).json({ error: message });
 });
 
-app.listen(PORT, () => {
-  console.log(`SAML metadata parser running at http://localhost:${PORT}`);
-});
+// Tests start their own server.
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, () => {
+    console.log(`SAML metadata parser running at http://localhost:${PORT}`);
+  });
+}
+
+export default app;
