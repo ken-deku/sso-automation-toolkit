@@ -2,7 +2,7 @@
 
 Extract the values you need for a SAML SSO connection from an identity provider's metadata XML: entity ID, sign-in and sign-out URLs, NameID formats, key identity claims, and the signing certificate with its expiry date.
 
-**Live demo:** _add Vercel link_ · **API:** _add Render link_
+**Live demo:** (https://sso-automation-toolkit.onrender.com/)
 
 ## Why
 
