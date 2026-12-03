@@ -1,430 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SAML Metadata Parser</title>
     <meta
       name="description"
-      content="Local SSO automation toolkit for SAML configuration - parse IdP metadata and generate Auth0-ready config packs"
+      content="Pull the entity ID, SSO URLs and signing certificate out of SAML identity provider metadata."
     />
-    <meta name="author" content="Dek" />
-    <title>SSO Automation Toolkit by Dek</title>
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
   </head>
-
   <body>
-    <div class="app">
-      <!-- Header -->
-      <header class="topbar">
-        <div class="brand">
-          <div class="logo" aria-label="SSO Toolkit Logo">SSO</div>
-          <div>
-            <h1>SSO Automation Toolkit</h1>
-            <p class="subtitle">
-              Browser-based tool to accelerate SAML configuration for
-              <b>Auth0</b> and <b>Service Providers</b>
-            </p>
-          </div>
-        </div>
+    <header class="masthead">
+      <div>
+        <h1>SAML metadata parser</h1>
+        <p class="lede">
+          Load an identity provider's metadata and get the entity ID, SSO URLs and
+          signing certificate, ready to paste into your SSO connection.
+        </p>
+      </div>
+      <button type="button" id="load-sample" class="button button-quiet">Try a sample</button>
+    </header>
 
-        <div class="top-actions">
-          <span
-            class="pill theme-toggle"
-            id="themeToggle"
-            role="button"
-            aria-label="Toggle dark mode"
-            tabindex="0"
-          >
-            <span class="theme-icon">🌙</span>
-            <span class="theme-text">Dark Mode</span>
-          </span>
-          <span class="pill">Client-side only</span>
-          <span class="pill subtle">No data stored</span>
-          <span class="pill">BETA ver</span>
-        </div>
-      </header>
+    <main class="layout">
+      <section class="input" aria-labelledby="input-heading">
+        <h2 id="input-heading" class="visually-hidden">Load metadata</h2>
 
-      <nav class="tabs" aria-label="Main navigation">
-        <button
-          class="tab active"
-          data-tab="auth0"
-          aria-label="Identity Provider to Auth0 configuration"
-        >
-          IdP → Auth0 Config
-        </button>
-        <button
-          class="tab"
-          data-tab="sp"
-          aria-label="Service Provider customer pack"
-        >
-          SP → Customer Pack
-        </button>
-      </nav>
-
-      <!-- TAB 1: IdP → Auth0 -->
-      <section
-        id="tab-auth0"
-        class="panel active panel--enter"
-        aria-labelledby="auth0-heading"
-      >
-        <div class="panel-head">
-          <h2 id="auth0-heading">
-            Identity Provider Metadata → Auth0 Configuration
-          </h2>
-          <p class="hint">
-            Parse SAML metadata from a URL or XML file. Automatically extracts
-            SSO endpoints, issuer, certificates, and generates Auth0-ready
-            configuration.
-          </p>
-        </div>
-
-        <div class="card first-card">
-          <h3 class="card-title">Input Source</h3>
-
-          <div class="grid">
-            <div class="field span-8">
-              <label for="idpMetadataUrl">IdP Metadata URL (Recommended)</label>
-              <div class="input-row">
-                <input
-                  id="idpMetadataUrl"
-                  type="url"
-                  placeholder="https://idp.example.com/saml/metadata"
-                  aria-describedby="url-hint"
-                />
-                <button id="btnParseIdpUrl" class="btn primary">
-                  Parse URL
-                </button>
-              </div>
-              <div id="url-hint" class="micro">
-                Provide the full HTTPS URL to the IdP's SAML metadata endpoint.
-              </div>
+        <div class="sources">
+          <form id="url-form" class="field">
+            <label for="metadata-url">Metadata URL</label>
+            <div class="row">
+              <input
+                id="metadata-url"
+                type="url"
+                maxlength="2048"
+                pattern="https://.*"
+                title="A full URL starting with https://"
+                placeholder="https://login.microsoftonline.com/…/federationmetadata.xml"
+                autocomplete="off"
+                spellcheck="false"
+                required
+              />
+              <button type="submit" class="button button-primary">Fetch</button>
             </div>
+          </form>
 
-            <div class="field span-4">
-              <label for="idpDomains">
-                IdP Domains <span class="optional">(optional)</span>
+          <div class="field">
+            <span class="label">Or upload a file</span>
+            <div class="row">
+              <label class="button file-picker">
+                Choose .xml file
+                <input id="metadata-file" type="file" accept=".xml,text/xml,application/xml" />
               </label>
-              <input
-                id="idpDomains"
-                type="text"
-                placeholder="company.com, corp.net"
-                aria-describedby="domains-hint"
-              />
-              <div id="domains-hint" class="micro">
-                Comma-separated list for documentation purposes.
-              </div>
-            </div>
-
-            <div class="field span-12">
-              <label for="idpMetadataFile">OR Upload Metadata XML</label>
-              <div class="input-row">
-                <input
-                  id="idpMetadataFile"
-                  type="file"
-                  accept=".xml,text/xml,application/xml"
-                  aria-describedby="file-hint"
-                />
-                <button id="btnParseIdpFile" class="btn">Parse File</button>
-              </div>
-              <div id="file-hint" class="micro">
-                Maximum file size: 5MB. Accepts .xml files only.
-              </div>
-            </div>
-          </div>
-
-          <div
-            id="auth0Status"
-            class="status hidden"
-            role="status"
-            aria-live="polite"
-          ></div>
-        </div>
-
-        <div id="auth0Output" class="stack hidden" aria-live="polite">
-          <!-- Auth0 Fields -->
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <h3 class="card-title">Auth0 Configuration Fields</h3>
-                <div class="micro">
-                  Copy these values into your Auth0 SAML connection settings.
-                </div>
-              </div>
-              <div class="pill-group">
-                <span class="pill subtle">Detected:</span>
-                <span
-                  id="providerGuess"
-                  class="pill"
-                  aria-label="Detected identity provider"
-                ></span>
-              </div>
-            </div>
-
-            <div class="grid">
-              <div class="kv span-6">
-                <div class="k">Sign In URL</div>
-                <div
-                  class="v code"
-                  id="signInUrl"
-                  aria-label="SAML Sign In URL"
-                ></div>
-                <button
-                  class="btn small ghost copy"
-                  data-copy="signInUrl"
-                  aria-label="Copy Sign In URL"
-                >
-                  Copy
-                </button>
-              </div>
-
-              <div class="kv span-6">
-                <div class="k">Sign Out URL</div>
-                <div
-                  class="v code"
-                  id="signOutUrl"
-                  aria-label="SAML Sign Out URL"
-                ></div>
-                <button
-                  class="btn small ghost copy"
-                  data-copy="signOutUrl"
-                  aria-label="Copy Sign Out URL"
-                >
-                  Copy
-                </button>
-              </div>
-
-              <div class="kv span-12">
-                <div class="k">Issuer / Entity ID</div>
-                <div
-                  class="v code"
-                  id="issuerEntityId"
-                  aria-label="SAML Issuer Entity ID"
-                ></div>
-                <button
-                  class="btn small ghost copy"
-                  data-copy="issuerEntityId"
-                  aria-label="Copy Issuer Entity ID"
-                >
-                  Copy
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Certificate -->
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <h3 class="card-title">X.509 Signing Certificate</h3>
-                <div class="micro">
-                  PEM-formatted certificate ready for Auth0.
-                </div>
-              </div>
-
-              <div class="cert-meta">
-                <div id="certExpiryWrap" class="cert-exp">
-                  <div class="cert-exp-label-row">
-                    <div class="label">Expires</div>
-                    <span
-                      id="certExpiryBadge"
-                      class="cert-expiry-badge"
-                      hidden
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-                  <div
-                    id="certExpiry"
-                    class="value"
-                    aria-label="Certificate expiration date"
-                  >
-                    Unknown
-                  </div>
-                </div>
-
-                <div class="actions">
-                  <button
-                    class="btn small ghost copy"
-                    data-copy="certPem"
-                    aria-label="Copy certificate to clipboard"
-                  >
-                    Copy Cert
-                  </button>
-                  <button
-                    id="downloadPemBtn"
-                    class="btn small"
-                    aria-label="Download certificate as PEM file"
-                  >
-                    Download .pem
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <textarea
-              id="certPem"
-              rows="10"
-              readonly
-              aria-label="X.509 certificate in PEM format"
-              spellcheck="false"
-            ></textarea>
-          </div>
-
-          <!-- Mappings -->
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <h3 class="card-title">Attribute Mappings</h3>
-                <div class="micro">
-                  JSON mapping for email, given name, and family name
-                  attributes.
-                </div>
-              </div>
-
-              <div class="actions">
-                <button
-                  class="btn small ghost copy"
-                  data-copy="mappingJson"
-                  aria-label="Copy mappings JSON"
-                >
-                  Copy JSON
-                </button>
-                <button
-                  id="downloadMappingBtn"
-                  class="btn small"
-                  aria-label="Download mappings as JSON file"
-                >
-                  Download .json
-                </button>
-              </div>
-            </div>
-
-            <textarea
-              id="mappingJson"
-              rows="7"
-              aria-label="Attribute mappings in JSON format"
-              spellcheck="false"
-            ></textarea>
-          </div>
-
-          <div
-            id="extractedAttrsCard"
-            class="card hidden"
-            aria-live="polite"
-          >
-            <h3 class="card-title">Attributes from metadata</h3>
-            <p id="extractedAttrsHint" class="micro"></p>
-            <ul
-              id="extractedAttrsList"
-              class="list extracted-attr-list"
-              aria-label="SAML attribute names found in metadata"
-            ></ul>
-          </div>
-
-          <!-- Warnings + Notes -->
-          <div class="grid">
-            <div class="card span-6">
-              <h3 class="card-title">Warnings</h3>
-              <ul
-                id="warnList"
-                class="list"
-                aria-label="Configuration warnings"
-              ></ul>
-            </div>
-
-            <div class="card span-6">
-              <h3 class="card-title">Notes</h3>
-              <ul
-                id="notesList"
-                class="list"
-                aria-label="Additional notes"
-              ></ul>
+              <span id="file-name" class="hint">No file chosen</span>
             </div>
           </div>
         </div>
+
+        <div class="field">
+          <label for="metadata-xml">Loaded XML</label>
+          <textarea
+            id="metadata-xml"
+            rows="12"
+            readonly
+            spellcheck="false"
+            placeholder="The XML you fetch or upload shows up here, so you can check what was parsed. You can also drop an .xml file here."
+          ></textarea>
+        </div>
+
+        <p id="status" class="status" role="status" hidden></p>
+        <p id="error" class="error" role="alert" hidden></p>
       </section>
 
-      <!-- TAB 2: Service Provider → Customer -->
-      <section id="tab-sp" class="panel" aria-labelledby="sp-heading">
-        <div class="panel-head">
-          <h2 id="sp-heading">Service Provider → Customer Setup Pack</h2>
-          <p class="hint">
-            Generate Service Provider metadata URLs, Entity IDs, ACS/Reply URLs,
-            and sign-in endpoints for customer SSO configuration.
-          </p>
-        </div>
-
-        <div class="card">
-          <h3 class="card-title">Configuration</h3>
-
-          <div class="grid">
-            <div class="field span-3">
-              <label for="environment">Environment</label>
-              <select id="environment" aria-describedby="env-hint">
-                <option value="prod">Production</option>
-                <option value="uat">Staging / UAT</option>
-                <option value="both">Both</option>
-              </select>
-              <div id="env-hint" class="micro">
-                Select target deployment environment.
-              </div>
-            </div>
-
-            <div class="field span-7">
-              <label for="spIdentifier">Connection Identifier</label>
-              <input
-                id="spIdentifier"
-                type="text"
-                placeholder="customer-sso-connection"
-                aria-describedby="identifier-hint"
-              />
-              <div id="identifier-hint" class="micro">
-                Alphanumeric identifier for metadata and callback URLs.
-              </div>
-            </div>
-
-            <div class="field span-2">
-              <label>&nbsp;</label>
-              <button id="btnGenerateSpPack" class="btn primary w100">
-                Generate
-              </button>
-            </div>
-          </div>
-
-          <div
-            id="spStatus"
-            class="status hidden"
-            role="status"
-            aria-live="polite"
-          ></div>
-        </div>
-
-        <div id="spOutput" class="stack hidden" aria-live="polite">
-          <div class="card">
-            <div class="card-top">
-              <div>
-                <h3 class="card-title">Customer Setup Pack</h3>
-                <div class="micro">
-                  Copy and send to customer for their IdP configuration.
-                </div>
-              </div>
-            </div>
-
-            <div id="spCards" class="stack"></div>
-          </div>
-        </div>
+      <section id="results" class="results" aria-live="polite" aria-labelledby="results-heading">
+        <h2 id="results-heading" class="visually-hidden">Parsed values</h2>
+        <p class="empty">
+          The entity ID, sign-in and sign-out URLs, NameID formats and signing
+          certificate will show up here.
+        </p>
       </section>
+    </main>
 
-      <!-- Footer -->
-      <footer class="footer">
-        <div class="foot-left">
-          <span class="muted">
-            Built by Dek • Client-side processing • No data stored or
-            transmitted
-          </span>
-        </div>
-      </footer>
-    </div>
-
-    <script src="./app.js"></script>
+    <script src="app.js" type="module"></script>
   </body>
 </html>

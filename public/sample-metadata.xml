@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample IdP metadata for trying the parser. The certificate is self-signed and not used anywhere. -->
+<md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata"
+                     xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+                     xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"
+                     entityID="https://idp.example.com/saml/metadata">
+  <md:IDPSSODescriptor WantAuthnRequestsSigned="false"
+                       protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <md:KeyDescriptor use="signing">
+      <ds:KeyInfo>
+        <ds:X509Data>
+          <ds:X509Certificate>
+MIIDmTCCAoGgAwIBAgIUM5GHpYtpXg+r0/VkvoJznr4wmiswDQYJKoZIhvcNAQEL
+BQAwXDELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAkdBMRAwDgYDVQQHDAdBdGxhbnRh
+MRQwEgYDVQQKDAtFeGFtcGxlIElkUDEYMBYGA1UEAwwPaWRwLmV4YW1wbGUuY29t
+MB4XDTI2MTIwMzA0MTcxN1oXDTM2MTEzMDA0MTcxN1owXDELMAkGA1UEBhMCVVMx
+CzAJBgNVBAgMAkdBMRAwDgYDVQQHDAdBdGxhbnRhMRQwEgYDVQQKDAtFeGFtcGxl
+IElkUDEYMBYGA1UEAwwPaWRwLmV4YW1wbGUuY29tMIIBIjANBgkqhkiG9w0BAQEF
+AAOCAQ8AMIIBCgKCAQEAp3ixgbBfkJxTokrulpu3vao/FGywruuYc2mM3T1FCbuF
+Aa2ZJsWT92R9LndiFgSGhShmTAILX0SsNzA6WuaMrzaxZwnvCVP7JRlt0/GAd2Lj
+pZY2HPKCTO0LYDoit1Kt34eT+YBbWcDmjfyGw/TlQJJDu5B8/OnYDBiUunThre/o
+80K9dmIMPMqlhkuQyXwzQlbwERwdtu1Md1mN00rc+4FZ9oka7nmQdM+t1fPxcm3p
+dLeEezM11CzX8Flq8nw3W8jZXZjKCFL5RNbkyfB9DBo/bFjCCrYU8DnvgQnV70vt
+O05eEyTxcSwAkYkPLp5W1lWDmO0/jXR6jPhImWi6sQIDAQABo1MwUTAdBgNVHQ4E
+FgQUcVFY9sngei2eTxGzIrNcjH8TcpQwHwYDVR0jBBgwFoAUcVFY9sngei2eTxGz
+IrNcjH8TcpQwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAilvb
+9r3rAJSIq7OEpP2AJeeTqs4Pzho+PHOG9D5g6lfDdTBxD8gzROaNSf9/G9CNUPAl
+6PCeg6IvE6vt/By+h4WLPKL2c4MPgSO/+PzO+HrO+B5Hr7b+MFBkCAL8WWKVfcRh
+TT0W7czzA81o1etKQ9gxd1UQyNzjTpUeCXnoopFhgukn8XZMyFgfsP0VfX+T13c5
+3kXp529pHKzca0H1QiwDHQOHhGYiIWswX+eOEZVnwLhUWgW5E9NXjUa3yBjKcl/d
+f11j+0Tbve0G9es1Y0eOKIvII3hzBrLHiEFb0Jo54EZYrFZsSYKTtP/goHz68aMD
+xnCuGB3rHfWm2r280A==
+          </ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </md:KeyDescriptor>
+    <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+                            Location="https://idp.example.com/saml/logout"/>
+    <md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress</md:NameIDFormat>
+    <md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</md:NameIDFormat>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+                            Location="https://idp.example.com/saml/sso"/>
+    <md:SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+                            Location="https://idp.example.com/saml/sso/post"/>
+    <saml:Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
+                    NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+                    FriendlyName="email"/>
+    <saml:Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname"
+                    NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+                    FriendlyName="givenName"/>
+    <saml:Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname"
+                    NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+                    FriendlyName="surname"/>
+    <saml:Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"
+                    NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+                    FriendlyName="nameID"/>
+    <saml:Attribute Name="http://schemas.microsoft.com/ws/2008/06/identity/claims/groups"
+                    NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri"
+                    FriendlyName="groups"/>
+  </md:IDPSSODescriptor>
+</md:EntityDescriptor>
