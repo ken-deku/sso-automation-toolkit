@@ -71,10 +71,6 @@ test/server.test.js        API tests (rate limiting)
 
 **API on Render**
 
-1. Create a Web Service from this repo.
-2. Build command: `npm install`. Start command: `npm start`. Plan: Free.
-3. Set the environment variable `ALLOWED_ORIGINS` to your Vercel URL, for example `https://sso-automation-toolkit.vercel.app`. Separate multiple origins with commas.
-
 **UI on Vercel**
 
 Free Render services sleep after 15 minutes without traffic. The first request after that takes up to a minute, and the UI shows a status message while it waits.
