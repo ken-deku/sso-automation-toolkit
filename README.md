@@ -39,14 +39,6 @@ Open `http://localhost:5001` and select **Try a sample** to explore the applicat
 <img width="864" height="196" alt="image" src="https://github.com/user-attachments/assets/59f4eb70-0f65-4df9-b141-7e06c9fa406a" />
 
 
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/fetch` | Retrieve metadata from a URL |
-| POST | `/api/parse` | Parse XML into structured SAML data |
-
 ## Security
 
 Input validation, sanitization, security headers, and CORS configuration. No submitted metadata is persistently stored.
