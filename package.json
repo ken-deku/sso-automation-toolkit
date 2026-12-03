@@ -1,18 +1,19 @@
 {
-  "name": "sso-toolkit-web",
-  "version": "1.0.0",
+  "name": "saml-metadata-parser",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "PORT=3000 node server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test"
   },
   "dependencies": {
+    "cors": "^2.8.6",
     "express": "^4.19.2",
-    "fast-xml-parser": "^4.5.3",
-    "multer": "^1.4.5-lts.1"
+    "fast-xml-parser": "^4.5.3"
   }
 }
