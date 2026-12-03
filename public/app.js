@@ -13,10 +13,6 @@ const emptyState = [...results.children];
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
-// ---------- Input ----------
-// The XML box is read-only. XML only gets in through a file, a URL or the
-// sample, and the server checks it before anything is shown as a result.
-
 urlForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const url = urlInput.value.trim();
@@ -35,10 +31,9 @@ urlForm.addEventListener("submit", async (event) => {
 
 fileInput.addEventListener("change", () => {
   readFile(fileInput.files[0]);
-  fileInput.value = ""; // lets you pick the same file again
+  fileInput.value = "";
 });
 
-// Dropping a file on the XML box works the same as choosing it.
 xmlViewer.addEventListener("dragover", (event) => event.preventDefault());
 xmlViewer.addEventListener("drop", (event) => {
   event.preventDefault();
@@ -63,7 +58,6 @@ async function readFile(file) {
   loadXml(await file.text());
 }
 
-// Show the XML in the viewer, then parse it.
 async function loadXml(xml) {
   xmlViewer.value = formatForDisplay(xml);
   xmlViewer.scrollTop = 0;
@@ -75,8 +69,7 @@ async function callApi(path, body) {
   errorBox.hidden = true;
   results.setAttribute("aria-busy", "true");
 
-  // The free Render server sleeps when idle and takes a while to wake up.
-  // If a request is slow, say why instead of looking frozen.
+  // The free Render server can take up to a minute to wake up.
   const slowTimer = setTimeout(() => {
     statusBox.textContent = "Waking up the server. The first request can take up to a minute.";
     statusBox.hidden = false;
@@ -88,8 +81,6 @@ async function callApi(path, body) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    // If the server sends HTML (an old server, or a route it doesn't know),
-    // say so instead of showing a JSON parsing error.
     const data = await response.json().catch(() => null);
     if (!data) {
       throw new Error(`The server sent back a page instead of data (HTTP ${response.status}). Restart it with npm start and try again.`);
@@ -109,10 +100,8 @@ async function callApi(path, body) {
 function showError(message) {
   errorBox.textContent = message;
   errorBox.hidden = false;
-  results.replaceChildren(...emptyState); // don't leave stale values next to an error
+  results.replaceChildren(...emptyState);
 }
-
-// ---------- Output ----------
 
 function renderResults(data) {
   results.replaceChildren(
@@ -248,11 +237,7 @@ function valueWithCopy(value) {
   return el("div", { className: "value" }, el("code", { className: "mono" }, value), button);
 }
 
-// ---------- Helpers ----------
-
-// Small helper that builds elements from plain text nodes, never innerHTML.
-// Values from the XML are always shown as plain text, so markup or a
-// <script> tag inside them can't run.
+// Build elements from text nodes, never innerHTML, so markup in the XML can't run.
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children.filter((child) => child !== ""));
@@ -279,11 +264,9 @@ function download(filename, text) {
   URL.revokeObjectURL(link.href);
 }
 
-// Entra and some other IdPs send metadata as one very long line. Put each tag
-// on its own indented line so it's readable. This only changes what the viewer
-// shows; the server always parses the original XML.
+// Entra sends metadata on one line. Indent it for the viewer; the server parses the original.
 function formatForDisplay(xml) {
-  if (xml.trim().includes("\n")) return xml; // already has line breaks
+  if (xml.trim().includes("\n")) return xml;
 
   let depth = 0;
   return xml
